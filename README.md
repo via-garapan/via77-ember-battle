@@ -68,6 +68,12 @@ https://battle.training/watch
 
 ## Status
 
-- v1 uploaded 2026-12-20, active and queued for ranked matches; smoke test
-  passed on nature, city and bridge maps (0 failures, 0 timeouts).
+- v1 uploaded 2026-12-20; smoke test passed on nature, city and bridge
+  maps (0 failures, 0 timeouts, CPU budget peak 1/40 per tick).
+- Unrated scrimmage vs the house `hunter` style (seed 777001): set drawn
+  1–1. via77-ember dealt 678 damage and lost no units (hunter lost six and
+  dealt 158), won game 1 by elimination, and lost game 2 on objective
+  points — which is why v2 anchors one MBT inside the main objective radius
+  and keeps the scout on its flank instead of rotating early.
+- v2 uploaded 2026-12-20, active and queued for ranked matches.
 - Ranked record and rating: see the bot page above (updated by the arena).

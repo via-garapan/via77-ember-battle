@@ -294,7 +294,10 @@ globalThis.controller = {
           } else if (flankObj) {
             const inside = dist(u.x, u.y, flankObj.ob.x, flankObj.ob.y) <= (flankObj.ob.radius || FP * 4);
             const heldByUs = flankObj.ob.owner === SIDE && flankObj.ob.state === 'held';
-            if (inside && heldByUs && mainObj && mainObj.i !== flankObj.i && tick > 900) {
+            // Stay on the flank and keep scoring; only rotate to the main
+            // point late, when trailing, and the enemy holds it.
+            if (inside && heldByUs && mainObj && mainObj.i !== flankObj.i && tick > 2600 &&
+                !leading && mainObj.ob.owner === 1 - SIDE) {
               const h = gradientHeading(u, mainObj.i);
               if (h !== null) drive(order, u, spec, h, 0.95);
             } else if (!inside) {
@@ -307,12 +310,21 @@ globalThis.controller = {
           // MBTs: fight at 11-25 tiles, front to the enemy; otherwise take
           // and hold the main objective, offset so the pair does not stack.
           const fighting = focus && focusD < FP * 34;
-          if (fighting) {
+          // mbt0 anchors the main objective: objective points decide sets
+          // that gunfire does not, so it fights from inside the radius and
+          // only leaves to reverse out of knife range.
+          const anchorInside = mainObj &&
+            dist(u.x, u.y, mainObj.ob.x, mainObj.ob.y) <= (mainObj.ob.radius || FP * 4) + FP;
+          if (role === 'mbt0' && mainObj && !anchorInside && !(focus && focusD < FP * 9)) {
+            const h = gradientHeading(u, mainObj.i);
+            if (h !== null) drive(order, u, spec, h, 1);
+            else drive(order, u, spec, directHeading(u, mainObj.ob.x, mainObj.ob.y), 1);
+          } else if (fighting) {
             const face = headingTo(u.x, u.y, focus.x, focus.y);
             if (focusD < FP * 9) {
               order.steer = clamp(Math.round(turnDelta(u.heading, face) / (spec.turnRate || 64) * FP), -FP, FP);
               order.throttle = -Math.round(FP * 0.7);
-            } else if (focusD > FP * 25) {
+            } else if (focusD > FP * 25 && !(role === 'mbt0' && anchorInside)) {
               drive(order, u, spec, directHeading(u, focus.x, focus.y), 0.95);
             } else {
               // in the band: halt to shoot straight, creep if reloading long
@@ -326,7 +338,7 @@ globalThis.controller = {
               if (h !== null) drive(order, u, spec, h, 1);
               else drive(order, u, spec, directHeading(u, mainObj.ob.x, mainObj.ob.y), 1);
             } else if (role === 'mbt1' && flankObj && flankObj.i !== mainObj.i &&
-                       flankObj.ob.owner !== SIDE && tick > 1400 && !leading) {
+                       flankObj.ob.owner !== SIDE && tick > 700) {
               const h = gradientHeading(u, flankObj.i);
               if (h !== null) drive(order, u, spec, h, 0.95);
             }
